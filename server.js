@@ -9,6 +9,10 @@ app.use(express.json());
 const PORT = process.env.PORT || 3000;
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'AI Backend is running' });
+});
+
 app.post('/api/chat', async (req, res) => {
   try {
     const { prompt } = req.body;
@@ -17,7 +21,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     if (!API_KEY) {
-      return res.status(400).json({ error: '.env mein GEMINI_API_KEY nahi mili' });
+      return res.status(400).json({ error: 'GEMINI_API_KEY nahi mili' });
     }
 
     const response = await fetch(
@@ -48,6 +52,10 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend chal raha hai: http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Backend chal raha hai: http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
